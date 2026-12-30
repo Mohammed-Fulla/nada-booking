@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز جلسة — ندى فوتوغراف</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f6f6f6;
+      color: #111;
+      margin: 0;
+      padding: 20px;
+    }
+    .box {
+      max-width: 620px;
+      margin: auto;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 22px;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .note { font-size: 13px; color: #444; margin-bottom: 18px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #bbb;
+      border-radius: 7px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 13px; }
+    .check input { width: auto; margin-top: 3px; }
+    button, .wa-link {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .status-ok { color: #2d6a4f; }
+    .status-err { color: #b00020; }
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #fafafa;
+      border: 1px dashed #999;
+      display: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eaeaea;
+      margin-bottom: 8px;
+    }
+    pre {
+      white-space: pre-wrap;
+      background: #fff;
+      border: 1px solid #e2e2e2;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .actions-row button,
+    .actions-row .wa-link {
+      margin-top: 0;
+      font-size: 14px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>حجز جلسة — ندى فوتوغراف</h1>
+    <div class="note">التغطية المباشرة: داخل الخرطوم حتى الساعة 5:00 مساءً، بترحيل منسق. طلبات الولايات والليل تُحوّل للتيم المعتمد.</div>
+
+    <form id="bookingForm">
+      <label>الاسم الثلاثي</label>
+      <input type="text" id="name" required placeholder="مثال: سارة أحمد" />
+
+      <label>رقم الواتساب</label>
+      <input type="tel" id="phone" required placeholder="09xxxxxxxx" />
+
+      <label>النطاق</label>
+      <select id="area">
+        <option value="khartoum">داخل الخرطوم</option>
+        <option value="state">ولاية أخرى (عطبرة، بورتسودان، شندي، كسلا، القضارف، الأبيض...)</option>
+      </select>
+
+      <label>الفترة</label>
+      <select id="period">
+        <option value="day">نهارية (حتى 5:00 مساءً)</option>
+        <option value="night">مسائية / ليل (بعد 5:00 مساءً)</option>
+      </select>
+
+      <label>التاريخ والزمن المقترح</label>
+      <input type="text" id="datetime" required placeholder="مثال: السبت 2 يناير - 2:00 ظهراً" />
+
+      <label class="check">
+        <input type="checkbox" id="transport" required />
+        <span>أوافق على شرط الترحيل والالتزام بالزمن المحدد.</span>
+      </label>
+
+      <button type="submit" id="submitBtn">توليد حالة الطلب ورسالة الواتساب</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+
+    <div class="result" id="resultBox">
+      <div class="badge" id="routeBadge"></div>
+      <div id="summaryText"></div>
+      <label>رسالة الواتساب الجاهزة:</label>
+      <pre id="waMessage"></pre>
+      <div class="actions-row">
+        <button type="button" id="copyBtn" style="background:#2d6a4f;">نسخ رسالة الواتساب</button>
+        <a id="waLink" class="wa-link" href="#" target="_blank" rel="noopener" style="background:#128c7e;">فتح في واتساب</a>
+      </div>
+    </div>
+
+    <div id="historySection" style="margin-top:24px; display:none;">
+      <label>سجل الطلبات (معاينة للفرز):</label>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-top:6px;">
+          <thead>
+            <tr style="background:#f0f0f0; text-align:right;">
+              <th style="padding:8px; border:1px solid #ddd;">الاسم</th>
+              <th style="padding:8px; border:1px solid #ddd;">النطاق</th>
+              <th style="padding:8px; border:1px solid #ddd;">المسار</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJOqjYW3CAJ2ei25n3K-MQ0mRMSBCIqiHYX5dwSY8VQ7Tgy5IcR3zI8LWU8aLx0VZw/exec";
+
+    const form = document.getElementById('bookingForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const resultBox = document.getElementById('resultBox');
+    const routeBadge = document.getElementById('routeBadge');
+    const summaryText = document.getElementById('summaryText');
+    const waMessage = document.getElementById('waMessage');
+    const copyBtn = document.getElementById('copyBtn');
+    const waLink = document.getElementById('waLink');
+    const historySection = document.getElementById('historySection');
+    const historyBody = document.getElementById('historyBody');
+
+    let bookings = [];
+
+    function formatSudanPhone(raw) {
+      const digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('249')) return digits;
+      if (digits.startsWith('0')) return '249' + digits.slice(1);
+      return digits;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const area = document.getElementById('area').value;
+      const period = document.getElementById('period').value;
+      const dt = document.getElementById('datetime').value.trim();
+
+      const isDirect = (area === 'khartoum' && period === 'day');
+      let routeLabel = '';
+      let messageText = '';
+
+      if (isDirect) {
+        routeLabel = 'جدولة مباشرة';
+        routeBadge.textContent = 'المسار: جدولة مباشرة (الخرطوم - نهار)';
+        summaryText.textContent = `الطلب مؤهل للحجز المباشر مع ندى (${phone}).`;
+        messageText = `أهلاً ${name}، استلمنا طلب حجزك (${dt}) داخل الخرطوم. بنراجع التوفر حالياً وبنأكد ليك الموعد والترحيل.`;
+      } else {
+        const reason = area !== 'khartoum' ? 'ولاية خارج الخرطوم' : 'فترة مسائية/ليل';
+        routeLabel = `تحويل (${reason})`;
+        routeBadge.textContent = `المسار: تحويل لتيم/زميلة (${reason})`;
+        summaryText.textContent = `الطلب خارج النطاق المباشر (${reason}) ومهيأ للإحالة.`;
+        messageText = `أهلاً ${name}، حجزنا المباشر داخل الخرطوم بيكون نهاراً حتى الساعة 5، لكن حوّلنا طلبك (${dt}) لتيم/زميلة معتمدة لتغطية ${reason} وهيتواصلوا معاك قريب.`;
+      }
+
+      waMessage.textContent = messageText;
+      const formattedPhone = formatSudanPhone(phone);
+      waLink.href = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(messageText)}`;
+
+      bookings.unshift({
+        name,
+        areaText: area === 'khartoum' ? 'الخرطوم' : 'ولاية أخرى',
+        routeLabel
+      });
+
+      renderHistory();
+      resultBox.style.display = 'block';
+      copyBtn.textContent = 'نسخ رسالة الواتساب';
+
+      // إرسال البيانات إلى Google Sheets مع حالة واضحة
+      submitBtn.disabled = true;
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = 'جاري تسجيل الطلب في النظام...';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name, phone, area, period, datetime: dt })
+        });
+        statusMsg.className = 'status-msg status-ok';
+        statusMsg.textContent = 'تم تسجيل الطلب في النظام بنجاح ✅';
+      } catch (err) {
+        console.error('فشل إرسال الطلب إلى Google Sheets:', err);
+        statusMsg.className = 'status-msg status-err';
+        statusMsg.textContent = 'تعذر الاتصال بالنظام، لكن يمكنك نسخ رسالة الواتساب وإرسالها مباشرة.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(waMessage.textContent).then(() => {
+        copyBtn.textContent = 'تم النسخ ✅';
+      });
+    });
+
+    function renderHistory() {
+      historySection.style.display = 'block';
+      historyBody.innerHTML = bookings.map(b => `
+        <tr>
+          <td style="padding:8px; border:1px solid #ddd;">${b.name}</td>
+          <td style="padding:8px; border:1px solid #ddd;">${b.areaText}</td>
+          <td style="padding:8px; border:1px solid #ddd; font-weight:600;">${b.routeLabel}</td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
