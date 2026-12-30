@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>حجز جلسة — ندى فوتوغراف (Pro)</title>
-  <!-- مكتبة توليد QR Code خفيفة ومجانية -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -251,7 +250,6 @@
       <div class="status-msg" id="statusMsg"></div>
     </form>
 
-    <!-- بطاقة الحجز الرقمية بـ QR Code -->
     <div class="ticket-card" id="ticketCard">
       <h2>بطاقة حجز رقمية</h2>
       <div class="badge" id="routeBadge"></div>
@@ -350,14 +348,6 @@
         <strong>الإيصال:</strong> ${receiptName ? 'مرفق قيد المراجعة ✅' : 'لم يُرفق بعد'}
       `;
 
-      // توليد QR Code
-      qrcodeDiv.innerHTML = "";
-      new QRCode(qrcodeDiv, {
-        text: `NADA-BOOKING | ID:${tempId} | Name:${name} | Date:${dt}`,
-        width: 140,
-        height: 140
-      });
-
       const messageText = isDirect
         ? `أهلاً ${name}، رقم حجزك (${tempId}) للباقة (${packageName}) بتاريخ (${dt}) داخل الخرطوم. بنراجع التوفر والإيصال وبنأكد ليك الموعد والترحيل.`
         : `أهلاً ${name}، رقم حجزك (${tempId}) بتاريخ (${dt}). حوّلنا طلبك لتيم/زميلة معتمدة لتغطية ${reason} وهيتواصلوا معاك قريب.`;
@@ -365,6 +355,18 @@
       waMessage.textContent = messageText;
       waLink.href = `https://wa.me/${formatSudanPhone(phone)}?text=${encodeURIComponent(messageText)}`;
       ticketCard.style.display = 'block';
+
+      qrcodeDiv.innerHTML = "";
+      const qrText = `NADA-BOOKING | ID:${tempId} | Name:${name} | Date:${dt}`;
+      try {
+        if (typeof QRCode !== "undefined") {
+          new QRCode(qrcodeDiv, { text: qrText, width: 140, height: 140 });
+        } else {
+          throw new Error("QRCode library not loaded");
+        }
+      } catch (qrErr) {
+        qrcodeDiv.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(qrText)}" alt="QR Code" style="border-radius:8px;border:1px solid #e5d8cc;" />`;
+      }
 
       submitBtn.disabled = true;
       statusMsg.className = 'status-msg';
