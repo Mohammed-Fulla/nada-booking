@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز جلسة — ندى فوتوغراف (Pro)</title>
+  <!-- مكتبة توليد QR Code خفيفة ومجانية -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #8b5e3c;
+      --primary-dark: #6d472b;
+      --accent: #d4a373;
+      --bg-start: #fdf8f3;
+      --bg-end: #f3e9df;
+      --text: #2b211a;
+      --muted: #6b5b4f;
+      --card: #ffffff;
+      --border: #e5d8cc;
+      --success: #2d6a4f;
+      --wa: #128c7e;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    .box {
+      max-width: 620px;
+      margin: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 12px 30px rgba(43, 33, 26, 0.08);
+    }
+
+    h1 { font-size: 22px; margin: 0 0 8px; color: var(--primary-dark); }
+
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      background: #fcf6ef;
+      border-right: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .bank-box {
+      background: #f6f0e8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: var(--text);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+      background: #fffdfb;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.15);
+    }
+
+    .check {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .check input { width: auto; accent-color: var(--primary); }
+
+    button, .wa-link {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 600;
+      min-height: 18px;
+    }
+    .status-ok { color: var(--success); }
+    .status-err { color: #b00020; }
+
+    .ticket-card {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #fffdfb;
+      border: 2px dashed var(--accent);
+      display: none;
+      text-align: center;
+    }
+
+    .ticket-card h2 {
+      font-size: 18px;
+      margin: 0 0 6px;
+      color: var(--primary-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f0e1d1;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0;
+    }
+
+    .ticket-details {
+      text-align: right;
+      font-size: 13px;
+      background: #fcf6ef;
+      padding: 10px 12px;
+      border-radius: 8px;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .actions-row button,
+    .actions-row .wa-link {
+      margin-top: 0;
+      font-size: 14px;
+      padding: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>حجز جلسة — ندى فوتوغراف</h1>
+    <div class="note">التغطية المباشرة: داخل الخرطوم حتى الساعة 5:00 مساءً، بترحيل منسق. طلبات الولايات والليل تُحوّل للتيم المعتمد.</div>
+
+    <form id="bookingForm">
+      <label>الاسم الثلاثي</label>
+      <input type="text" id="name" required placeholder="مثال: سارة أحمد" />
+
+      <label>رقم الواتساب</label>
+      <input type="tel" id="phone" required placeholder="09xxxxxxxx" />
+
+      <label>النطاق</label>
+      <select id="area">
+        <option value="khartoum">داخل الخرطوم</option>
+        <option value="state">ولاية أخرى (عطبرة، بورتسودان، شندي، كسلا، القضارف، الأبيض...)</option>
+      </select>
+
+      <label>الفترة</label>
+      <select id="period">
+        <option value="day">نهارية (حتى 5:00 مساءً)</option>
+        <option value="night">مسائية / ليل (بعد 5:00 مساءً)</option>
+      </select>
+
+      <label>اختر الباقة</label>
+      <select id="packageSelect" required>
+        <option value="">-- اختر الباقة --</option>
+        <option value="بورتريه خارجي" data-deposit="تُحدد عند التأكيد">جلسة بورتريه خارجي</option>
+        <option value="تخرج / مناسبة خاصة" data-deposit="50% عربون">تغطية تخرج / مناسبة خاصة</option>
+        <option value="خطوبة / عقد" data-deposit="50% عربون">تغطية خطوبة / عقد</option>
+      </select>
+
+      <div class="bank-box" id="bankBox">
+        <strong>💳 بيانات تحويل العربون (بنكك):</strong><br />
+        رقم الحساب: <strong>يُضاف لاحقاً حسب رغبة ندى</strong><br />
+        العربون المطلوب: <span id="depositInfo"></span><br />
+        <small>يمكنك رفع صورة الإيصال الآن أو لاحقاً عبر الواتساب.</small>
+      </div>
+
+      <label>إرفاق إيصال الدفع (اختياري)</label>
+      <input type="file" id="receiptFile" accept="image/*" />
+
+      <label>التاريخ والزمن المقترح</label>
+      <input type="text" id="datetime" required placeholder="مثال: السبت 2 يناير - 2:00 ظهراً" />
+
+      <label class="check">
+        <input type="checkbox" id="transport" required />
+        <span>أوافق على شرط الترحيل والالتزام بالزمن المحدد.</span>
+      </label>
+
+      <button type="submit" id="submitBtn">تأكيد الطلب وإصدار بطاقة الحجز</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </form>
+
+    <!-- بطاقة الحجز الرقمية بـ QR Code -->
+    <div class="ticket-card" id="ticketCard">
+      <h2>بطاقة حجز رقمية</h2>
+      <div class="badge" id="routeBadge"></div>
+      <div id="qrcode"></div>
+      <div class="ticket-details" id="ticketDetails"></div>
+      <pre id="waMessage"></pre>
+      <div class="actions-row">
+        <button type="button" id="copyBtn" style="background: var(--success);">نسخ رسالة الواتساب</button>
+        <a id="waLink" class="wa-link" href="#" target="_blank" rel="noopener" style="background: var(--wa);">فتح في واتساب</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJOqjYW3CAJ2ei25n3K-MQ0mRMSBCIqiHYX5dwSY8VQ7Tgy5IcR3zI8LWU8aLx0VZw/exec";
+
+    const form = document.getElementById('bookingForm');
+    const packageSelect = document.getElementById('packageSelect');
+    const bankBox = document.getElementById('bankBox');
+    const depositInfo = document.getElementById('depositInfo');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const ticketCard = document.getElementById('ticketCard');
+    const routeBadge = document.getElementById('routeBadge');
+    const ticketDetails = document.getElementById('ticketDetails');
+    const qrcodeDiv = document.getElementById('qrcode');
+    const waMessage = document.getElementById('waMessage');
+    const copyBtn = document.getElementById('copyBtn');
+    const waLink = document.getElementById('waLink');
+
+    packageSelect.addEventListener('change', () => {
+      const opt = packageSelect.options[packageSelect.selectedIndex];
+      if (opt.value) {
+        depositInfo.textContent = opt.dataset.deposit;
+        bankBox.style.display = 'block';
+      } else {
+        bankBox.style.display = 'none';
+      }
+    });
+
+    function formatSudanPhone(raw) {
+      const digits = raw.replace(/\D/g, '');
+      if (digits.startsWith('249')) return digits;
+      if (digits.startsWith('0')) return '249' + digits.slice(1);
+      return digits;
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const area = document.getElementById('area').value;
+      const period = document.getElementById('period').value;
+      const dt = document.getElementById('datetime').value.trim();
+      const packageName = packageSelect.value;
+      const receiptInput = document.getElementById('receiptFile');
+
+      const tempId = "ND-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+      const isDirect = (area === 'khartoum' && period === 'day');
+      const reason = area !== 'khartoum' ? 'ولاية خارج الخرطوم' : 'فترة مسائية/ليل';
+
+      let receiptBase64 = "";
+      let receiptName = "";
+      let receiptType = "";
+
+      if (receiptInput.files.length > 0) {
+        const file = receiptInput.files[0];
+        receiptName = file.name;
+        receiptType = file.type;
+        try {
+          receiptBase64 = await fileToBase64(file);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      routeBadge.textContent = isDirect
+        ? 'المسار: جدولة مباشرة (الخرطوم - نهار)'
+        : `المسار: تحويل لتيم/زميلة (${reason})`;
+
+      ticketDetails.innerHTML = `
+        <strong>رقم الحجز:</strong> ${tempId}<br />
+        <strong>الاسم:</strong> ${name}<br />
+        <strong>الباقة:</strong> ${packageName}<br />
+        <strong>الموعد:</strong> ${dt}<br />
+        <strong>الإيصال:</strong> ${receiptName ? 'مرفق قيد المراجعة ✅' : 'لم يُرفق بعد'}
+      `;
+
+      // توليد QR Code
+      qrcodeDiv.innerHTML = "";
+      new QRCode(qrcodeDiv, {
+        text: `NADA-BOOKING | ID:${tempId} | Name:${name} | Date:${dt}`,
+        width: 140,
+        height: 140
+      });
+
+      const messageText = isDirect
+        ? `أهلاً ${name}، رقم حجزك (${tempId}) للباقة (${packageName}) بتاريخ (${dt}) داخل الخرطوم. بنراجع التوفر والإيصال وبنأكد ليك الموعد والترحيل.`
+        : `أهلاً ${name}، رقم حجزك (${tempId}) بتاريخ (${dt}). حوّلنا طلبك لتيم/زميلة معتمدة لتغطية ${reason} وهيتواصلوا معاك قريب.`;
+
+      waMessage.textContent = messageText;
+      waLink.href = `https://wa.me/${formatSudanPhone(phone)}?text=${encodeURIComponent(messageText)}`;
+      ticketCard.style.display = 'block';
+
+      submitBtn.disabled = true;
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = 'جاري حفظ الطلب وإصدار البطاقة...';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            name, phone, area, period, datetime: dt,
+            packageName, receiptBase64, receiptName, receiptType
+          })
+        });
+        statusMsg.className = 'status-msg status-ok';
+        statusMsg.textContent = 'تم تسجيل الطلب وإصدار بطاقة الحجز بنجاح ✅';
+      } catch (err) {
+        console.error(err);
+        statusMsg.className = 'status-msg status-err';
+        statusMsg.textContent = 'تعذر الاتصال بالنظام، لكن بطاقة الحجز جاهزة للنسخ.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(waMessage.textContent).then(() => {
+        copyBtn.textContent = 'تم النسخ ✅';
+      });
+    });
+  </script>
+</body>
+</html>
